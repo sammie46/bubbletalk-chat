@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Chat App</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .login-card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .links { margin-top: 15px; font-size: 0.9em; color: #666; }
+        #error-msg { color: #e74c3c; margin-top: 10px; font-size: 0.85em; min-height: 1.2em; }
+    </style>
+</head>
+<body>
+<div class="login-card">
+    <h2>Welcome Back</h2>
+    <p style="color: #666; margin-bottom: 20px;">Login with Email or Username</p>
+    <input type="text" id="identifier" placeholder="Email or Username">
+    <input type="password" id="password" placeholder="Password">
+    <div id="error-msg"></div>
+    <button onclick="handleLogin()">Login</button>
+    <div class="links">
+        <a href="#" onclick="alert('Contact admin to reset via /api/auth/forgot-password')">Forgot Password?</a><br><br>
+        Don't have an account? <a href="register.html">Register here</a>
+    </div>
+</div>
+
+<script>
+    async function handleLogin() {
+        const username = document.getElementById('identifier').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('error-msg');
+
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('username', data.username);
+                // Requirement 2.4.3: Redirect to Room Selection instead of Chat
+                window.location.href = "rooms.html";
+            } else {
+                errorDiv.innerText = data.message || "Invalid credentials";
+            }
+        } catch (err) {
+            errorDiv.innerText = "Server connection failed.";
+        }
+    }
+</script>
+</body>
+</html>
