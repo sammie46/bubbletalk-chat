@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BubbleTalk - Register</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --pink: #FF85B3; --blue: #70D6FF; --purple: #B588FF; }
+        body { background: radial-gradient(circle, var(--purple) 0%, var(--pink) 100%); height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; }
+        .bubble-card { background: white; padding: 40px; border-radius: 50px; border: 6px solid var(--blue); box-shadow: 0 15px 0px #4AB8E6; width: 100%; max-width: 420px; text-align: center; }
+        .form-control { border-radius: 25px; border: 3px solid var(--pink); padding: 12px; margin-bottom: 15px; }
+        .btn-pop { background: var(--blue); border: none; border-radius: 25px; color: white; font-weight: 900; font-size: 1.3rem; padding: 12px; box-shadow: 0 6px 0px #4AB8E6; }
+    </style>
+</head>
+<body>
+<div class="bubble-card">
+    <h2 style="color: var(--blue); font-weight: 900;">Blow a Bubble</h2>
+    <p class="fw-bold text-muted">Join the Talk!</p>
+    <form id="registerForm">
+        <input type="text" id="reg-user" class="form-control" placeholder="Username" required>
+        <input type="email" id="reg-email" class="form-control" placeholder="Email Address" required>
+        <input type="password" id="reg-pass" class="form-control" placeholder="Password" required>
+        <button type="submit" class="btn btn-pop w-100">Blow! (Register)</button>
+    </form>
+    <div class="mt-4 fw-bold"><a href="login.html" style="color: var(--pink); text-decoration: none;">Already a Bubbler? Login</a></div>
+</div>
+<script>
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = {
+            username: document.getElementById('reg-user').value,
+            email: document.getElementById('reg-email').value,
+            password: document.getElementById('reg-pass').value
+        };
+        const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(user)
+        });
+        if (res.ok) { alert("Bubble Created! Pop into Login."); window.location.href = "/login.html"; }
+    });
+</script>
+</body>
+</html>

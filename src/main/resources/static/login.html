@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BubbleTalk - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --pink: #FF85B3; --blue: #70D6FF; --purple: #B588FF; --bg: #FFF0F5; }
+        body {
+            background: radial-gradient(circle, var(--blue) 0%, var(--purple) 100%);
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: 'Segoe UI', cursive, sans-serif;
+        }
+        .bubble-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px; border-radius: 50px;
+            border: 6px solid var(--pink);
+            box-shadow: 0 15px 0px #FF4F93, 0 20px 30px rgba(0,0,0,0.2);
+            width: 100%; max-width: 420px; text-align: center;
+        }
+        .logo-icon { font-size: 4rem; color: var(--pink); filter: drop-shadow(3px 3px 0px white); }
+        .form-control {
+            border-radius: 25px; border: 3px solid var(--blue); padding: 12px 20px;
+            transition: 0.3s; font-weight: bold;
+        }
+        .form-control:focus { border-color: var(--pink); box-shadow: none; transform: scale(1.02); }
+        .btn-pop {
+            background: var(--pink); border: none; border-radius: 25px; color: white;
+            font-weight: 900; font-size: 1.3rem; padding: 12px;
+            box-shadow: 0 6px 0px #D6336C; transition: 0.2s;
+        }
+        .btn-pop:hover { background: #FF4F93; transform: translateY(2px); box-shadow: 0 4px 0px #D6336C; }
+        .btn-pop:active { transform: translateY(6px); box-shadow: none; }
+        .extra-links { font-size: 0.9rem; font-weight: bold; }
+        .extra-links a { color: var(--purple); text-decoration: none; }
+        .extra-links a:hover { color: var(--pink); }
+
+        .form-check-input:checked { background-color: var(--pink); border-color: var(--pink); }
+    </style>
+</head>
+<body>
+
+<div class="bubble-card">
+    <div class="mb-3">
+        <i class="fas fa-comment-dots logo-icon"></i>
+        <h2 style="color: var(--pink); font-weight: 900; letter-spacing: -1px;">BubbleTalk</h2>
+    </div>
+
+    <form id="loginForm">
+        <div class="mb-3">
+            <input type="text" id="username" class="form-control" placeholder="Username / Email" required>
+        </div>
+        <div class="mb-3">
+            <input type="password" id="password" class="form-control" placeholder="Password" required>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label small fw-bold" for="rememberMe">Remember Me</label>
+            </div>
+            <a href="#" class="extra-links small" onclick="alert('Pop! Contact support to reset.')">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-pop w-100">Pop In!</button>
+    </form>
+
+    <div class="extra-links mt-4">
+        New Bubbler? <a href="register.html">Register here</a>
+    </div>
+</div>
+
+<script>
+    window.onload = () => {
+        const savedUser = localStorage.getItem('rememberedBubbleUser');
+        if (savedUser) {
+            document.getElementById('username').value = savedUser;
+            document.getElementById('rememberMe').checked = true;
+        }
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const remember = document.getElementById('rememberMe').checked;
+
+        try {
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                localStorage.setItem('username', username);
+
+                if (remember) {
+                    localStorage.setItem('rememberedBubbleUser', username);
+                } else {
+                    localStorage.removeItem('rememberedBubbleUser');
+                }
+
+                window.location.href = "/chat.html";
+            } else {
+                alert("Oops! Wrong name or password. The bubble popped! 🎈");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Server is not responding. Check if Java is running!");
+        }
+    });
+</script>
+</body>
+</html>
